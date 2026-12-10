@@ -1,6 +1,6 @@
 -- ========================================
 -- TMMW HUB - LOADING SCREEN CINEMATIC NEON
--- Minimum display 5 seconds
+-- Theme-Aware + Smooth Animations
 -- ========================================
 
 local TweenService = game:GetService("TweenService")
@@ -9,8 +9,16 @@ local SoundService = game:GetService("SoundService")
 
 local LoadingScreen = {}
 
-local THEME_COLOR = Color3.fromRGB(168, 78, 255)
 local MIN_LOADING_TIME = 5 -- secondes
+
+local function getAccentColor()
+	local env = getgenv and getgenv() or _G
+	local tm = env and env.TMMW and env.TMMW.Modules and env.TMMW.Modules.Theme
+	if tm and tm.Current and tm.Current.AccentHover then
+		return tm.Current.AccentHover
+	end
+	return Color3.fromRGB(168, 78, 255)
+end
 
 local function tween(obj, info, props)
 	local t = TweenService:Create(obj, info, props)
@@ -20,10 +28,8 @@ end
 
 function LoadingScreen.show(playerGui)
 	local startTime = tick()
+	local themeColor = getAccentColor()
 
-	-- =====================
-	-- SCREEN GUI
-	-- =====================
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "TMMWHubLoading"
 	gui.IgnoreGuiInset = true
@@ -31,7 +37,7 @@ function LoadingScreen.show(playerGui)
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = playerGui
 
-	-- Subtle dark backdrop for contrast
+	-- Dark backdrop
 	local backdrop = Instance.new("Frame")
 	backdrop.Size = UDim2.fromScale(1, 1)
 	backdrop.BackgroundColor3 = Color3.fromRGB(10, 10, 16)
@@ -40,19 +46,14 @@ function LoadingScreen.show(playerGui)
 	backdrop.Parent = gui
 	tween(backdrop, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0.4 })
 
-	-- =====================
-	-- SOUNDS (OPTIONAL)
-	-- =====================
-	local whoosh = nil
-	local doneSound = nil
-
+	-- Optional sounds
+	local whoosh, doneSound = nil, nil
 	pcall(function()
 		whoosh = Instance.new("Sound")
 		whoosh.SoundId = "rbxassetid://9118823101"
 		whoosh.Volume = 0.5
 		whoosh.Parent = SoundService
 	end)
-
 	pcall(function()
 		doneSound = Instance.new("Sound")
 		doneSound.SoundId = "rbxassetid://9118828562"
@@ -60,9 +61,7 @@ function LoadingScreen.show(playerGui)
 		doneSound.Parent = SoundService
 	end)
 
-	-- =====================
-	-- BLUR
-	-- =====================
+	-- Blur
 	local blur = nil
 	pcall(function()
 		blur = Instance.new("BlurEffect")
@@ -71,9 +70,7 @@ function LoadingScreen.show(playerGui)
 		tween(blur, TweenInfo.new(0.8), { Size = 18 })
 	end)
 
-	-- =====================
-	-- NEON PARTICLES
-	-- =====================
+	-- Neon particles
 	local particles = Instance.new("Frame")
 	particles.Size = UDim2.fromScale(1, 1)
 	particles.BackgroundTransparency = 1
@@ -84,7 +81,7 @@ function LoadingScreen.show(playerGui)
 		local p = Instance.new("Frame")
 		p.Size = UDim2.fromOffset(size, size)
 		p.Position = UDim2.fromScale(math.random(), math.random())
-		p.BackgroundColor3 = THEME_COLOR
+		p.BackgroundColor3 = themeColor
 		p.BackgroundTransparency = 0.3
 		p.BorderSizePixel = 0
 		p.Parent = particles
@@ -92,7 +89,7 @@ function LoadingScreen.show(playerGui)
 		Instance.new("UICorner", p).CornerRadius = UDim.new(1, 0)
 
 		local stroke = Instance.new("UIStroke")
-		stroke.Color = THEME_COLOR
+		stroke.Color = themeColor
 		stroke.Thickness = 1.5
 		stroke.Transparency = 0.4
 		stroke.Parent = p
@@ -108,9 +105,7 @@ function LoadingScreen.show(playerGui)
 		end)
 	end
 
-	-- =====================
-	-- CENTER CARD CONTAINER
-	-- =====================
+	-- Center card
 	local container = Instance.new("Frame")
 	container.Size = UDim2.fromOffset(480, 190)
 	container.Position = UDim2.fromScale(0.5, 0.5)
@@ -125,7 +120,7 @@ function LoadingScreen.show(playerGui)
 	containerCorner.Parent = container
 
 	local containerStroke = Instance.new("UIStroke")
-	containerStroke.Color = THEME_COLOR
+	containerStroke.Color = themeColor
 	containerStroke.Thickness = 1.5
 	containerStroke.Transparency = 1
 	containerStroke.Parent = container
@@ -133,9 +128,7 @@ function LoadingScreen.show(playerGui)
 	tween(container, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0.15 })
 	tween(containerStroke, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Transparency = 0.35 })
 
-	-- =====================
-	-- TITLE + SHIMMER GRADIENT
-	-- =====================
+	-- Title + shimmer gradient
 	local mask = Instance.new("Frame")
 	mask.Size = UDim2.new(0, 0, 0, 64)
 	mask.Position = UDim2.new(0.5, 0, 0, 24)
@@ -156,9 +149,9 @@ function LoadingScreen.show(playerGui)
 
 	local titleGradient = Instance.new("UIGradient")
 	titleGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, THEME_COLOR),
+		ColorSequenceKeypoint.new(0, themeColor),
 		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-		ColorSequenceKeypoint.new(1, THEME_COLOR),
+		ColorSequenceKeypoint.new(1, themeColor),
 	})
 	titleGradient.Parent = title
 
@@ -174,17 +167,13 @@ function LoadingScreen.show(playerGui)
 	end)
 
 	pcall(function()
-		if whoosh then
-			whoosh:Play()
-		end
+		if whoosh then whoosh:Play() end
 	end)
 
 	tween(mask, TweenInfo.new(1.0, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = UDim2.new(0.85, 0, 0, 64) })
 	tween(title, TweenInfo.new(0.7), { TextTransparency = 0 })
 
-	-- =====================
-	-- SUBTITLE
-	-- =====================
+	-- Subtitle
 	local subtitle = Instance.new("TextLabel")
 	subtitle.Size = UDim2.new(0.85, 0, 0, 22)
 	subtitle.Position = UDim2.new(0.5, 0, 0, 98)
@@ -196,9 +185,7 @@ function LoadingScreen.show(playerGui)
 	subtitle.TextColor3 = Color3.fromRGB(190, 190, 212)
 	subtitle.Parent = container
 
-	-- =====================
-	-- LOADING BAR (Properly centered)
-	-- =====================
+	-- Centered loading bar
 	local barBg = Instance.new("Frame")
 	barBg.Size = UDim2.new(0.75, 0, 0, 6)
 	barBg.Position = UDim2.new(0.5, 0, 0, 138)
@@ -212,7 +199,7 @@ function LoadingScreen.show(playerGui)
 
 	local bar = Instance.new("Frame")
 	bar.Size = UDim2.fromScale(0.3, 1)
-	bar.BackgroundColor3 = THEME_COLOR
+	bar.BackgroundColor3 = themeColor
 	bar.BorderSizePixel = 0
 	bar.Parent = barBg
 	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
@@ -225,9 +212,6 @@ function LoadingScreen.show(playerGui)
 		end
 	end)
 
-	-- =====================
-	-- FINISH LOADING
-	-- =====================
 	local finished = false
 
 	local function finish()
@@ -240,9 +224,7 @@ function LoadingScreen.show(playerGui)
 		end
 
 		pcall(function()
-			if doneSound then
-				doneSound:Play()
-			end
+			if doneSound then doneSound:Play() end
 		end)
 
 		subtitle.Text = "Ready"
